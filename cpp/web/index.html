@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DiskTidy · 大文件夹风险清理</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>DiskTidy</h1>
+        <p class="tagline">大文件夹风险清理</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn ghost" id="openHistory">清理历史</button>
+      <button type="button" class="btn ghost" id="openSettings">高级</button>
+      <button type="button" class="btn ghost" id="openQuarantine">隔离区 <span id="quarantineBadge" class="badge-count" hidden>0</span></button>
+      <button type="button" class="btn ghost" id="refreshDrives">刷新磁盘</button>
+      <button type="button" class="btn primary" id="startScan">开始扫描</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel drives-panel">
+      <div class="panel-head">
+        <h2>磁盘概览</h2>
+        <label class="min-size">
+          最小体积
+          <select id="minGBPreset">
+            <option value="0.5">0.5 GB</option>
+            <option value="1" selected>1 GB</option>
+            <option value="2">2 GB</option>
+            <option value="5">5 GB</option>
+            <option value="custom">自定义</option>
+          </select>
+          <span class="min-size-input" id="minGBCustomWrap" hidden>
+            <input type="number" id="minGBCustom" value="1" min="0.01" step="0.1" inputmode="decimal" />
+            <span>GB</span>
+          </span>
+        </label>
+      </div>
+      <div class="drives-wrap">
+        <div id="drives" class="drives"></div>
+        <div class="drives-loading" id="drivesLoading" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>正在读取磁盘…</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel progress-panel" id="progressPanel" hidden>
+      <div class="progress-head">
+        <h2>扫描进度</h2>
+        <div class="progress-stats">
+          <span id="progressPercent">0%</span>
+          <span id="progressCount">0 / 0</span>
+          <span id="progressEta">估计剩余 —</span>
+          <button type="button" class="btn ghost btn-sm" id="cancelScan" hidden>取消扫描</button>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p id="scanStatus" class="progress-message">准备扫描…</p>
+    </section>
+
+    <section class="panel scan-panel">
+      <div class="panel-head">
+        <h2>扫描结果</h2>
+        <p id="resultHint" class="status">选择磁盘后开始扫描</p>
+      </div>
+
+      <div class="filters" id="filters">
+        <button type="button" class="chip active" data-cat="all">全部</button>
+        <button type="button" class="chip" data-cat="safe">较安全</button>
+        <button type="button" class="chip" data-cat="media">旧影音/安装包</button>
+        <button type="button" class="chip" data-cat="personal">个人纪念</button>
+        <button type="button" class="chip" data-cat="review">待确认</button>
+        <button type="button" class="chip" data-cat="keep">建议保留</button>
+      </div>
+
+      <div class="list-tools">
+        <label class="check-all">
+          <input type="checkbox" id="selectVisible" />
+          全选当前分类
+        </label>
+        <label class="tool-field">
+          排序
+          <select id="sortBy">
+            <option value="size" selected>体积</option>
+            <option value="activity">最近活动</option>
+            <option value="risk">风险</option>
+          </select>
+        </label>
+        <label class="tool-field tool-filter">
+          过滤
+          <input type="search" id="pathFilter" placeholder="路径关键词" autocomplete="off" />
+        </label>
+        <div class="selected-meta" id="selectedMeta">已选 0 项 · 0 GB</div>
+      </div>
+
+      <div id="results" class="results"></div>
+    </section>
+  </main>
+
+  <footer class="dock" id="dock" hidden>
+    <div>
+      <strong id="dockSummary">准备清理 0 项</strong>
+      <p id="dockHint">默认移入隔离区，可在保留期内恢复。</p>
+    </div>
+    <div class="dock-actions">
+      <button type="button" class="btn danger" id="askDelete">清理所选</button>
+    </div>
+  </footer>
+
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h3 id="confirmTitle">确认清理？</h3>
+      <p id="confirmBody">默认将所选项目移入隔离区，可在保留期内恢复。</p>
+      <div class="mode-block">
+        <label class="mode-option">
+          <input type="radio" name="cleanMode" value="quarantine" checked />
+          <span>移入隔离区（推荐）</span>
+        </label>
+        <label class="mode-option">
+          保留
+          <select id="retainDays">
+            <option value="30" selected>30 天</option>
+            <option value="7">7 天</option>
+          </select>
+        </label>
+        <label class="mode-option warn-option">
+          <input type="radio" name="cleanMode" value="permanent" />
+          <span>直接永久删除（不可恢复）</span>
+        </label>
+      </div>
+      <ul id="confirmList" class="confirm-list"></ul>
+      <p id="confirmQuarantinePath" class="status quarantine-path-hint" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="cancelDelete">取消</button>
+        <button type="button" class="btn danger" id="confirmDelete">确认清理</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="permanentModal" hidden>
+    <div class="modal-backdrop" data-permanent-close="1"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="permanentTitle">
+      <h3 id="permanentTitle">确认永久删除？</h3>
+      <p id="permanentBody" class="warn">将永久删除所选项目，通常无法从回收站恢复，隔离区也不会保留副本。</p>
+      <ul id="permanentList" class="confirm-list"></ul>
+      <label class="modal-check">
+        <input type="checkbox" id="permanentConfirm" />
+        我已了解：此操作不可恢复
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="permanentBack">返回</button>
+        <button type="button" class="btn danger" id="permanentConfirmBtn">确认永久删除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal cleanup-modal" id="cleanupProgressModal" hidden>
+    <div class="modal-backdrop cleanup-backdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="cleanupTitle">
+      <h3 id="cleanupTitle">正在移入隔离区</h3>
+      <p id="cleanupQuarantinePath" class="quarantine-path-line">隔离区路径：—</p>
+      <div class="progress-stats cleanup-stats">
+        <span id="cleanupPercent">0%</span>
+        <span id="cleanupCount">0 / 0</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="cleanupFill"></div>
+      </div>
+      <p id="cleanupStatus" class="progress-message">准备中…</p>
+      <p id="cleanupCurrentPath" class="cleanup-current-path"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="cancelCleanup">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="keepWarnModal" hidden>
+    <div class="modal-backdrop" data-keep-close="1"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="keepWarnTitle">
+      <h3 id="keepWarnTitle">警告：建议保留</h3>
+      <p id="keepWarnBody" class="warn">这些通常是系统、程序或重要数据目录，删除可能导致软件异常或数据丢失。</p>
+      <ul id="keepWarnList" class="confirm-list"></ul>
+      <label class="modal-check">
+        <input type="checkbox" id="keepWarnDontAsk" />
+        不再提示
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="keepWarnCancel">取消</button>
+        <button type="button" class="btn danger" id="keepWarnConfirm">仍然勾选</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="reportModal" hidden>
+    <div class="modal-backdrop" data-report-close="1"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <h3 id="reportTitle">清理报告</h3>
+      <p id="reportSummary"></p>
+      <div id="reportSpace" class="report-space"></div>
+      <ul id="reportList" class="confirm-list"></ul>
+      <p id="reportMeta" class="status"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="reportElevate" hidden>以管理员重新运行</button>
+        <button type="button" class="btn ghost" id="reportOpenQuarantine">查看隔离区</button>
+        <button type="button" class="btn primary" id="reportClose">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="historyModal" hidden>
+    <div class="modal-backdrop" data-hist-close="1"></div>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <h3 id="historyTitle">清理历史</h3>
+      <p id="historySummary" class="status">最近清理报告</p>
+      <ul id="historyList" class="confirm-list quarantine-list"></ul>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="historyClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal-backdrop" data-settings-close="1"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h3 id="settingsTitle">高级设置</h3>
+      <p id="settingsRulesMeta" class="status">规则包：—</p>
+      <p id="settingsElevatedMeta" class="status">权限：—</p>
+      <div class="settings-block">
+        <h4>规则包</h4>
+        <p class="settings-hint">导出主规则包模板，或导入自定义叠加规则（不会覆盖内置包）。导入后需重新扫描生效。</p>
+        <div class="settings-actions">
+          <button type="button" class="btn ghost" id="exportRules">导出主规则</button>
+          <label class="btn ghost file-btn">
+            导入规则
+            <input type="file" id="importRulesFile" accept="application/json,.json" hidden />
+          </label>
+          <button type="button" class="btn ghost" id="clearUserRules" hidden>清除用户规则</button>
+        </div>
+      </div>
+      <div class="settings-block">
+        <h4>管理员权限</h4>
+        <p class="settings-hint">清理系统目录或权限不足项时，可用管理员身份重新启动。</p>
+        <div class="settings-actions">
+          <button type="button" class="btn ghost" id="elevateBtn">以管理员重新运行</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="settingsClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="quarantineModal" hidden>
+    <div class="modal-backdrop" data-q-close="1"></div>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="quarantineTitle">
+      <h3 id="quarantineTitle">隔离区</h3>
+      <p id="quarantineSummary" class="status">暂无隔离项</p>
+      <ul id="quarantineList" class="confirm-list quarantine-list"></ul>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="quarantineClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="guideModal" hidden>
+    <div class="modal-backdrop" data-guide-close="1"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <h3 id="guideTitle">开始使用 DiskTidy</h3>
+      <ol class="guide-list">
+        <li>按风险分级查看大文件夹</li>
+        <li>优先清理「较安全」项</li>
+        <li>清理默认进隔离区，需确认；可随时恢复</li>
+      </ol>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="guideClose">开始扫描</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

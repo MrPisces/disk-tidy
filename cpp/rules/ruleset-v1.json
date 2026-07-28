@@ -1,0 +1,197 @@
+{
+  "ruleset": "v1",
+  "name": "DiskTidy Generic Rules",
+  "enabledByDefault": true,
+  "priority": ["keep", "personal", "safe", "media", "review"],
+  "rules": [
+    {
+      "id": "keep-windows",
+      "category": "keep",
+      "risk": "high",
+      "reason": "Windows 系统目录，禁止作为清理目标",
+      "match": { "type": "regex", "pattern": "\\\\Windows$" }
+    },
+    {
+      "id": "keep-svi",
+      "category": "keep",
+      "risk": "high",
+      "reason": "系统卷信息目录，禁止删除",
+      "match": { "type": "regex", "pattern": "\\\\System Volume Information$" }
+    },
+    {
+      "id": "keep-recycle",
+      "category": "keep",
+      "risk": "high",
+      "reason": "回收站目录，禁止直接删除",
+      "match": { "type": "regex", "pattern": "\\\\$?Recycle\\.Bin$" }
+    },
+    {
+      "id": "keep-pagefile",
+      "category": "keep",
+      "risk": "high",
+      "reason": "虚拟内存文件，系统关键",
+      "match": { "type": "regex", "pattern": "pagefile\\.sys$" }
+    },
+    {
+      "id": "keep-hiberfil",
+      "category": "keep",
+      "risk": "high",
+      "reason": "休眠文件，系统关键",
+      "match": { "type": "regex", "pattern": "hiberfil\\.sys$" }
+    },
+    {
+      "id": "keep-user-profile",
+      "category": "keep",
+      "risk": "high",
+      "reason": "用户主目录，禁止作为清理目标",
+      "match": { "type": "regex", "pattern": "\\\\Users\\\\[^\\\\]+$" }
+    },
+    {
+      "id": "keep-appdata-root",
+      "category": "keep",
+      "risk": "high",
+      "reason": "用户 AppData 根目录，程序配置所在",
+      "match": { "type": "regex", "pattern": "\\\\Users\\\\[^\\\\]+\\\\AppData$" }
+    },
+    {
+      "id": "keep-steam",
+      "category": "keep",
+      "risk": "high",
+      "reason": "Steam 安装/游戏库，通常仍在使用",
+      "match": { "type": "regex", "pattern": "\\\\Steam$|\\\\SteamLibrary$|\\\\Program Files(?: \\(x86\\))?\\\\Steam$" }
+    },
+    {
+      "id": "keep-steam-library",
+      "category": "keep",
+      "risk": "high",
+      "reason": "Steam 游戏库，通常仍在使用",
+      "match": { "type": "regex", "pattern": "\\\\SteamLibrary$" }
+    },
+    {
+      "id": "keep-wechat-files",
+      "category": "keep",
+      "risk": "high",
+      "reason": "微信本地文件目录，删除会导致聊天附件丢失",
+      "match": { "type": "regex", "pattern": "\\\\(WeChat Files|xwechat_files)$" }
+    },
+    {
+      "id": "keep-wxwork",
+      "category": "keep",
+      "risk": "high",
+      "reason": "企业微信数据目录",
+      "match": { "type": "regex", "pattern": "\\\\WXWork$" }
+    },
+    {
+      "id": "keep-tencent",
+      "category": "keep",
+      "risk": "high",
+      "reason": "腾讯系程序目录，可能仍在使用",
+      "match": { "type": "regex", "pattern": "\\\\Tencent$" }
+    },
+    {
+      "id": "keep-programfiles-tencent",
+      "category": "keep",
+      "risk": "high",
+      "reason": "腾讯安装目录",
+      "match": { "type": "regex", "pattern": "\\\\Program Files(?: \\(x86\\))?\\\\Tencent$" }
+    },
+    {
+      "id": "personal-album-cn",
+      "category": "personal",
+      "risk": "high",
+      "reason": "个人相册/纪念内容，请确认后再删",
+      "match": { "type": "regex", "pattern": "(相册|照片|婚礼|摄影)" }
+    },
+    {
+      "id": "personal-photo",
+      "category": "personal",
+      "risk": "high",
+      "reason": "照片相关目录，请确认后再删",
+      "match": { "type": "regex", "pattern": "\\\\Photo$|DCIM|iPhone" }
+    },
+    {
+      "id": "safe-windows-old",
+      "category": "safe",
+      "risk": "low",
+      "reason": "旧系统升级残留（Windows.old）",
+      "match": { "type": "regex", "pattern": "\\\\Windows\\.old$" }
+    },
+    {
+      "id": "safe-wu-cache",
+      "category": "safe",
+      "risk": "low",
+      "reason": "Windows 更新下载缓存",
+      "match": { "type": "regex", "pattern": "\\\\WUDownloadCache$|\\\\SoftwareDistribution\\\\Download$" }
+    },
+    {
+      "id": "safe-package-cache",
+      "category": "safe",
+      "risk": "low",
+      "reason": "安装程序缓存（Package Cache）",
+      "match": { "type": "regex", "pattern": "\\\\Package Cache$" }
+    },
+    {
+      "id": "safe-temp",
+      "category": "safe",
+      "risk": "low",
+      "reason": "临时文件目录（仅清空内容，保留文件夹）",
+      "match": { "type": "regex", "pattern": "\\\\Temp$" }
+    },
+    {
+      "id": "safe-inet-cache",
+      "category": "safe",
+      "risk": "low",
+      "reason": "浏览器/系统网络缓存",
+      "match": { "type": "regex", "pattern": "\\\\INetCache$|\\\\Code Cache$|\\\\Cache$" }
+    },
+    {
+      "id": "safe-npm-pip-cache",
+      "category": "safe",
+      "risk": "low",
+      "reason": "开发工具缓存（可重新下载）",
+      "match": { "type": "regex", "pattern": "\\\\npm-cache$|\\\\pip\\\\Cache$|\\\\.cache$" }
+    },
+    {
+      "id": "safe-crashdumps",
+      "category": "safe",
+      "risk": "low",
+      "reason": "程序崩溃转储文件",
+      "match": { "type": "regex", "pattern": "\\\\CrashDumps$" }
+    },
+    {
+      "id": "safe-installer-leftover",
+      "category": "review",
+      "risk": "medium",
+      "reason": "常见厂商目录名，可能仍是安装根目录，请人工确认",
+      "match": { "type": "regex", "pattern": "\\\\(Adobe|CyberLink|Thunder Network|Clash-for-Windows)$|\\\\Program Files(?: \\(x86\\))?\\\\(Adobe|CyberLink)$" }
+    },
+    {
+      "id": "media-video-name",
+      "category": "media",
+      "risk": "medium",
+      "reason": "影音文件/蓝光命名特征",
+      "match": { "type": "regex", "pattern": "BluRay|Blu-ray|1080p|WEB-DL|x264|x265|TrueHD|\\\\.(mkv|mp4|avi|iso)$" }
+    },
+    {
+      "id": "media-backup-folder",
+      "category": "media",
+      "risk": "medium",
+      "reason": "备份/离线音乐/下载影音目录",
+      "match": { "type": "regex", "pattern": "\\\\(backup|CloudMusic|KanKan|Downloads)$" }
+    },
+    {
+      "id": "media-installer-pack",
+      "category": "media",
+      "risk": "medium",
+      "reason": "软件安装包/镜像类目录",
+      "match": { "type": "regex", "pattern": "\\\\(ISO|Installers|Setup|Softwares?)$|\\.exe$" }
+    }
+  ],
+  "heuristics": {
+    "staleLargeSafe": { "minSizeGB": 1, "minAgeDays": 730, "category": "safe", "reason": "超过 2 年未写入的较大目录" },
+    "staleHugeMedia": { "minSizeGB": 5, "minAgeDays": 730, "category": "media", "reason": "超过 2 年未写入的大体积内容" },
+    "staleReview": { "minSizeGB": 2, "minAgeDays": 365, "category": "review", "reason": "约 1 年以上未写入，建议人工确认" },
+    "recentKeep": { "maxAgeDays": 90, "category": "keep", "reason": "近 3 个月仍有写入，建议保留" },
+    "defaultReview": { "category": "review", "reason": "体积较大，建议人工确认" }
+  }
+}

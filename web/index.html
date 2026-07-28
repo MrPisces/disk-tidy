@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>磁盘清理工具</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>磁盘清理工具</h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn ghost" id="refreshDrives">刷新磁盘</button>
+      <button type="button" class="btn primary" id="startScan">开始扫描</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel drives-panel">
+      <div class="panel-head">
+        <h2>磁盘概览</h2>
+        <label class="min-size">
+          最小体积
+          <select id="minGBPreset">
+            <option value="0.5">0.5 GB</option>
+            <option value="1" selected>1 GB</option>
+            <option value="2">2 GB</option>
+            <option value="5">5 GB</option>
+            <option value="custom">自定义</option>
+          </select>
+          <span class="min-size-input" id="minGBCustomWrap" hidden>
+            <input type="number" id="minGBCustom" value="1" min="0.01" step="0.1" inputmode="decimal" />
+            <span>GB</span>
+          </span>
+        </label>
+      </div>
+      <div class="drives-wrap">
+        <div id="drives" class="drives"></div>
+        <div class="drives-loading" id="drivesLoading" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>正在读取磁盘…</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel progress-panel" id="progressPanel" hidden>
+      <div class="progress-head">
+        <h2>扫描进度</h2>
+        <div class="progress-stats">
+          <span id="progressPercent">0%</span>
+          <span id="progressCount">0 / 0</span>
+          <span id="progressEta">估计剩余 —</span>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p id="scanStatus" class="progress-message">准备扫描…</p>
+    </section>
+
+    <section class="panel scan-panel">
+      <div class="panel-head">
+        <h2>扫描结果</h2>
+        <p id="resultHint" class="status">选择磁盘后开始扫描</p>
+      </div>
+
+      <div class="filters" id="filters">
+        <button type="button" class="chip active" data-cat="all">全部</button>
+        <button type="button" class="chip" data-cat="safe">较安全</button>
+        <button type="button" class="chip" data-cat="media">旧影音/安装包</button>
+        <button type="button" class="chip" data-cat="personal">个人纪念</button>
+        <button type="button" class="chip" data-cat="review">待确认</button>
+        <button type="button" class="chip" data-cat="keep">建议保留</button>
+      </div>
+
+      <div class="list-tools">
+        <label class="check-all">
+          <input type="checkbox" id="selectVisible" />
+          全选当前分类
+        </label>
+        <div class="selected-meta" id="selectedMeta">已选 0 项 · 0 GB</div>
+      </div>
+
+      <div id="results" class="results"></div>
+    </section>
+  </main>
+
+  <footer class="dock" id="dock" hidden>
+    <div>
+      <strong id="dockSummary">准备删除 0 项</strong>
+      <p>删除后通常无法从回收站恢复。</p>
+    </div>
+    <div class="dock-actions">
+      <button type="button" class="btn danger" id="askDelete">清理所选</button>
+    </div>
+  </footer>
+
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h3 id="confirmTitle">确认删除？</h3>
+      <p id="confirmBody">将永久删除所选项目，此操作不可自动恢复。</p>
+      <ul id="confirmList" class="confirm-list"></ul>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="cancelDelete">取消</button>
+        <button type="button" class="btn danger" id="confirmDelete">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="keepWarnModal" hidden>
+    <div class="modal-backdrop" data-keep-close="1"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="keepWarnTitle">
+      <h3 id="keepWarnTitle">警告：建议保留</h3>
+      <p id="keepWarnBody" class="warn">这些通常是系统、程序或重要数据目录，删除可能导致软件异常或数据丢失。</p>
+      <ul id="keepWarnList" class="confirm-list"></ul>
+      <label class="modal-check">
+        <input type="checkbox" id="keepWarnDontAsk" />
+        不再提示
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="keepWarnCancel">取消</button>
+        <button type="button" class="btn danger" id="keepWarnConfirm">仍然勾选</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

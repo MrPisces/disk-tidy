@@ -1,0 +1,71 @@
+{
+  "ruleset": "personal-v1",
+  "name": "Personal / legacy machine rules",
+  "enabledByDefault": false,
+  "description": "从个人机器迁出的扩展规则，默认关闭。开发者可通过环境变量 DISKTIDY_PERSONAL_RULES=1 启用。",
+  "rules": [
+    {
+      "id": "p-360-driver",
+      "category": "safe",
+      "risk": "low",
+      "reason": "360 驱动大师缓存（扩展规则）",
+      "match": { "type": "regex", "pattern": "\\\\360驱动大师目录$" }
+    },
+    {
+      "id": "p-360-pf",
+      "category": "safe",
+      "risk": "low",
+      "reason": "360 旧安装（扩展规则）",
+      "match": { "type": "regex", "pattern": "\\\\Program Files(?: \\(x86\\))?\\\\360$" }
+    },
+    {
+      "id": "p-warcraft",
+      "category": "safe",
+      "risk": "low",
+      "reason": "魔兽争霸旧安装（扩展规则）",
+      "match": { "type": "regex", "pattern": "\\\\Warcraft III$|\\\\war3$" }
+    },
+    {
+      "id": "p-dzclient",
+      "category": "safe",
+      "risk": "low",
+      "reason": "久未使用的游戏客户端（扩展规则）",
+      "match": { "type": "regex", "pattern": "dzclient$|\\\\TianCity$" }
+    },
+    {
+      "id": "p-baby-photo",
+      "category": "personal",
+      "risk": "high",
+      "reason": "宝宝照等个人纪念（扩展规则）",
+      "match": { "type": "regex", "pattern": "宝宝照" }
+    },
+    {
+      "id": "p-west-files",
+      "category": "media",
+      "risk": "medium",
+      "reason": "个人影音/资料备份名（扩展规则）",
+      "match": { "type": "regex", "pattern": "\\\\(西部文件|西部|实用软件|英语教学|qqchat|驱动)$" }
+    },
+    {
+      "id": "p-onething",
+      "category": "safe",
+      "risk": "low",
+      "reason": "玩客云/Onething 数据（扩展规则）",
+      "match": { "type": "regex", "pattern": "\\\\OnethingtLiteData$|\\\\qycache$" }
+    },
+    {
+      "id": "p-popkart",
+      "category": "safe",
+      "risk": "low",
+      "reason": "旧安装包（扩展规则）",
+      "match": { "type": "regex", "pattern": "PopKart_Setup|uqidashiuefi\\.exe$" }
+    },
+    {
+      "id": "p-doubao",
+      "category": "keep",
+      "risk": "high",
+      "reason": "豆包等本地应用目录（扩展规则）",
+      "match": { "type": "regex", "pattern": "\\\\doubao$" }
+    }
+  ]
+}

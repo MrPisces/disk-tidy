@@ -1,0 +1,11 @@
+node_modules/
+npm-debug.log*
+.DS_Store
+*.log
+!log/.gitkeep
+log/*.log
+cpp/build/
+cpp/tools/
+cpp/reports/*
+!cpp/reports/.gitkeep
+dist/
